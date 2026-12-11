@@ -1,23 +1,163 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Ödev 3 · YBST Yazılım Geliştirme</title><style>
-:root{color-scheme:light;--fg:#18262b;--muted:#526468;--paper:#f7f5ef;--line:#ced7d4;--green:#175f52}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--fg);font:17px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,60px)}header{border-bottom:1px solid var(--line);padding:6px 0 24px}.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.16em;font-weight:750;color:var(--green)}h1{font:700 clamp(2.7rem,8vw,6rem)/.98 Georgia,serif;letter-spacing:-.065em;margin:20px 0 12px}h2{font-size:1.35rem;line-height:1.2;margin:0 0 12px}.lead{font-size:1.2rem;max-width:47rem;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.84rem}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin-top:28px;align-items:start}ol{padding-left:24px}li{margin-bottom:12px}small,.note{color:var(--muted)}form{background:#fff;padding:24px;border:1px solid var(--line);border-radius:16px}label{display:block;font-weight:700;margin-top:14px}input:not([type=checkbox]){width:100%;font:inherit;padding:10px;border:1px solid #9eafad;border-radius:8px;margin-top:5px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #578c7c;outline-offset:3px}button{margin-top:18px;border:0;border-radius:8px;background:var(--green);color:white;font:inherit;font-weight:700;padding:11px 18px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.note{font-size:.9rem}#result:not(:empty){margin:14px 0 0;padding:9px;background:#e7f1eb;overflow-wrap:anywhere}#result[data-error]{background:#fae9e3}#preview{display:block;max-width:100%;max-height:240px;margin-top:9px;border-radius:8px}#preview[hidden]{display:none}.hp{position:absolute;left:-10000px}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:.85rem;color:var(--muted)}@media(max-width:770px){.layout{grid-template-columns:1fr;gap:14px}main{padding:20px}}
-</style></head><body><main>
-<header><div class="eyebrow">YBST Yazılım Geliştirme · Ödev 03</div><h1>Ortodonti uzmanı<br>için bir site tasarla.</h1><p class="lead">Ortodonti Uzmanı Hüseyin İnan için kişisel bir bilgilendirme sitesi prototipi hazırla. Yapay zekâyla görsel üret, tasarımını geliştir ve çalışan bir bağlantıyla yayına al.</p><div class="tags"><span>SEO</span><span>GEO</span><span>ImageGen</span><span>Canlı yayın</span></div></header>
-<div class="layout"><section aria-labelledby="is"><h2 id="is">Ne yapacaksın?</h2><ol>
-<li><strong>İlk ekranı tasarla.</strong> Daha ilk bakışta kişinin kim olduğu ve uzmanlık alanı anlaşılsın. ImageGen’le görsel yönleri dene; seçtiğin görseli kendi tasarımına uyarla.</li>
-<li><strong>SEO’yu kur.</strong> Açık bir sayfa başlığı, meta açıklaması, tek bir ana başlık ve anlamlı görsel alternatif metinleri kullan. Mobilde ve masaüstünde dene.</li>
-<li><strong>GEO’yu düşün.</strong> Yapay zekâ yanıtlarında da anlaşılabilmesi için kim, hangi alanda ve nerede gibi sorulara açık, doğrulanabilir cevaplar ver. Konum veya özgeçmiş bilgisi verilmediyse uydurma.</li>
-<li><strong>Yayına al ve test et.</strong> Prototipi gizli sekmede aç. Bağlantı giriş gerektirmeden çalışsın. Öğrenci çalışması olduğunu belirt; gerçek hasta görseli, üretilmiş hekim portresi, sonuç vaadi ya da gerçek randevu formu kullanma. Arama motorlarının indekslemesini prototipte kapalı tutabilirsin.</li>
-</ol></section>
-<form id="delivery" aria-labelledby="teslim"><h2 id="teslim">Ödevini teslim et</h2><p class="note">Çalışan proje linki ve ana sayfanın ilk açılış ekranından tek bir ekran görüntüsü. GitHub linki veya rapor istemiyoruz.</p>
-<label for="student">Ad soyad</label><input id="student" name="student" autocomplete="name" minlength="3" maxlength="100" required>
-<label for="link">Canlı site bağlantısı</label><input id="link" name="link" type="url" inputmode="url" maxlength="600" placeholder="https://projen…" required>
-<label for="shot">İlk açılış ekranı</label><input id="shot" name="shot" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="imagehint" required><small id="imagehint">PNG, JPG veya WebP · en fazla 10 MB</small><img id="preview" alt="Seçilen ekran görüntüsü" hidden>
-<div class="hp" aria-hidden="true"><label for="extra">Boş bırak</label><input id="extra" tabindex="-1" autocomplete="off"></div>
-<button type="submit">Teslim et</button><p class="note">Adın, bağlantın ve görselin değerlendirme için kaydedilir; öğrenciler arasında yayımlanmaz.</p><p id="result" role="status" aria-live="polite"></p></form></div><footer>YBST · Platform ve Uygulama Geliştirme</footer></main>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f5f5fb">
+  <title>Ödev 3 · YBST Yazılım Geliştirme</title>
+  <link rel="icon" href="../ybst-odev-1/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../ybst-odev-1/style.css">
+</head>
+<body>
+  <a class="skip" href="#teslim">Teslim alanına geç</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="YBST Ödev 3">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><b>YBST</b><span>Yazılım Geliştirme</span></span>
+      </a>
+      <nav aria-label="Sayfada gez">
+        <a href="#teslim">Teslim alanı</a>
+      </nav>
+      <div class="header-profile" id="header-profile" hidden>
+        <span class="avatar" id="header-avatar" aria-hidden="true"></span>
+        <span id="header-name"></span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> YBST YAZILIM GELİŞTİRME DERSLERİ</p>
+        <h1 id="page-title">Ödev 3</h1>
+        <p class="hero-copy">Ortodonti Uzmanı Hüseyin İnan için kişisel bir site tasarla. ImageGen’le görseller üret, SEO ve GEO’yu uygula, projeni yayına al.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sheet sheet-back"><b>01</b></div>
+        <div class="sheet sheet-middle"><b>02</b></div>
+        <div class="sheet sheet-front"><b>03</b><span></span><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="card question" aria-labelledby="assignment-title">
+      <h2 id="assignment-title">Ortodonti Uzmanı Hüseyin İnan İçin Kişisel Website</h2>
+      <p><strong>Ekip merhaba!</strong></p>
+      <p>Hüseyin İnan için kişisel bir ortodonti sitesi prototipi tasarlayın. Daha ilk ekranda ziyaretçi kimin sitesinde olduğunu ve uzmanlık alanını anlayabilsin.</p>
+      <p><strong>ImageGen:</strong> İlk ekran için farklı görsel fikirler deneyin. Seçtiğiniz görseli sitenin tasarımına uygun kullanın.</p>
+      <p><strong>SEO ve GEO:</strong> Açıklayıcı başlık ve meta açıklaması yazın; görsellere alternatif metin ekleyin. Arama motorları ve yapay zekâ araçları için uzmanlık gibi bilgileri net yazın. Doğrulayamadığınız özgeçmiş, konum veya iletişim bilgisi eklemeyin.</p>
+      <p><strong>Yayın:</strong> Projeyi mobilde ve masaüstünde test edin. Linki gizli sekmede açın; giriş istemeden çalışsın. Bunun bir öğrenci prototipi olduğunu belirtin; gerçek hasta görseli, üretilmiş hekim portresi veya tedavi sonucu vaadi kullanmayın.</p>
+      <p><strong>Her kişi ayrı teslim yapar. Geçerli teslim gönderildiğinde ödev tamamlanır.</strong></p>
+    </section>
+
+    <div class="workspace">
+      <div>
+        <section id="teslim" aria-labelledby="delivery-title">
+          <div class="section-heading"><h2 id="delivery-title">Teslim alanı</h2><span id="delivery-count" hidden></span></div>
+          <div class="card welcome" id="welcome">
+            <div class="intro-mark" aria-hidden="true">✳</div>
+            <h3>Önce tanışalım.</h3>
+            <p>Ödevini teslim etmek için adını ve soyadını yaz. Adın ve teslimin yalnızca değerlendirme için kaydedilir.</p>
+            <form id="profile-form">
+              <div class="name-fields">
+                <label>Adın<input name="first" autocomplete="given-name" maxlength="60" required></label>
+                <label>Soyadın<input name="last" autocomplete="family-name" maxlength="60" required></label>
+              </div>
+              <p class="form-error" id="profile-error" role="alert" hidden></p>
+              <button class="button primary" type="submit">Devam et <span aria-hidden="true">↗</span></button>
+            </form>
+          </div>
+          <form id="composer" hidden>
+            <div class="card compose">
+              <div class="compose-top"><span class="avatar" id="compose-avatar" aria-hidden="true"></span><div><h3>Yeni gönderi</h3><p id="compose-name"></p></div><button type="button" class="text-button" id="change-name">Adı değiştir</button></div>
+              <div id="questions"><section class="question">
+                <h3><span class="number">01</span>Canlı proje bağlantısı</h3>
+                <p>Gizli sekmede de açılan site bağlantını gir.</p>
+                <label>Proje bağlantısı<input type="url" name="live" required maxlength="600" placeholder="https://projen…"></label>
+                <h3 style="margin-top:20px"><span class="number">02</span>İlk açılış ekranı</h3>
+                <p>Ana sayfanın ilk açıldığında görünen bölümünün ekran görüntüsünü yükle.</p>
+                <div class="upload-line"><button id="choose" type="button" class="button secondary upload" aria-describedby="shot-note"><b aria-hidden="true">＋</b> Görsel ekle</button>
+                <span id="shot-note">1 görsel · JPG, PNG, WebP · En fazla 10 MB</span>
+                <input id="shot" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+                <div class="gallery" id="shot-gallery" hidden><div class="thumbnail"><button class="image-button" type="button" id="view-shot" aria-label="Giriş ekranını büyüt"><img id="shot-img" alt="Giriş ekranı"></button><button class="icon-button remove" type="button" id="remove-shot" aria-label="Görseli kaldır">×</button></div></div>
+              </section></div>
+              <div class="compose-end">
+                <p class="form-error" id="compose-error" role="alert" hidden></p>
+                <div><span>Bir kez teslim edebilirsin.</span><button type="submit" class="button primary">Gönderiyi önizle <span aria-hidden="true">↗</span></button></div>
+              </div>
+            </div>
+          </form>
+          <div class="card delivery-status" id="delivery-status" hidden></div>
+        </section>
+
+      </div>
+
+      <aside class="guide" aria-labelledby="guide-title">
+        <div class="guide-head"><h2 id="guide-title">Teslim listesi</h2><p>İki zorunlu alan, bir bireysel teslim.</p></div>
+        <ol>
+          <li><span class="number">01</span><div><b>Canlı proje bağlantısı</b><p>Çalışan ortodonti sitesi prototipinin herkese açık bağlantısı.</p></div></li>
+          <li><span class="number">02</span><div><b>İlk açılış ekranının görüntüsü</b><p>Ana sayfanın ilk açıldığında görünen bölümünden tek bir ekran görüntüsü.</p></div></li>
+        </ol>
+        <p>GitHub linki, rapor veya ek belge gerekmiyor.</p>
+        <a class="reference" id="guide-reference" href="https://chatgpt.com/images" target="_blank" rel="noopener noreferrer"><span>ImageGen’i aç</span><span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap site-footer"><span>YBST · Yazılım Geliştirme</span><a href="https://banuybst.com/" target="_blank" rel="noopener noreferrer">banuybst.com ↗</a></footer>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="dialog-top"><h2 id="preview-title">Gönderi önizlemesi</h2><button class="icon-button" type="button" data-close aria-label="Önizlemeyi kapat">×</button></div>
+    <div class="dialog-body" id="preview-content"></div>
+    <div class="dialog-foot">
+      <p class="form-error" id="publish-error" role="alert" hidden></p>
+      <div><button type="button" class="button secondary" data-close>Düzenlemeye dön</button><button type="button" class="button primary" id="publish">Ödevi teslim et <span aria-hidden="true">↗</span></button></div>
+    </div>
+  </dialog>
+  <dialog id="image-dialog" aria-label="Görsel önizlemesi"><button class="icon-button" type="button" data-close aria-label="Görseli kapat">×</button><img id="large-image" alt=""></dialog>
 <script type="module">
-const api='https://ybst-odev3.mehmetumut2005.workers.dev/submit';const form=document.querySelector('#delivery'), file=document.querySelector('#shot'), preview=document.querySelector('#preview'), result=document.querySelector('#result'), button=form.querySelector('button');let objectUrl='';
-file.addEventListener('change',()=>{if(objectUrl) URL.revokeObjectURL(objectUrl);const f=file.files[0];preview.hidden=!f;if(f){objectUrl=URL.createObjectURL(f);preview.src=objectUrl;}});
-async function encode(f){if(!f||!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10*1024*1024)throw Error('PNG, JPG veya WebP biçiminde en fazla 10 MB görsel yükle.');await preview.decode();let ratio=Math.min(1,1440/Math.max(preview.naturalWidth,preview.naturalHeight));for(let i=0;i<5;i++,ratio*=.78){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(preview.naturalWidth*ratio));c.height=Math.max(1,Math.round(preview.naturalHeight*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(preview,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.8);if(s.length<470000)return s.split(',')[1];}throw Error('Görsel küçültülemedi. Daha küçük bir ekran görüntüsü seç.');}
-form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;delete result.dataset.error;result.textContent='Teslim gönderiliyor…';try{const payload={student:form.student.value.trim(),link:form.link.value.trim(),shot:await encode(file.files[0]),extra:document.querySelector('#extra').value};const r=await fetch(api,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok||!j.receipt)throw Error(j.error||'Teslim kaydedilemedi. Tekrar dene.');result.textContent='Teslim alındı. Kayıt kodun: '+j.receipt;form.reset();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl='';preview.hidden=true;}catch(e){result.dataset.error='';result.textContent=e.message==='Failed to fetch'?'Teslim servisine ulaşılamadı. Bilgilerin silinmedi; tekrar dene.':e.message;}finally{button.disabled=false;}});
-</script></body></html>
+const byId=(id)=>document.getElementById(id);
+const profileForm=byId('profile-form'), composer=byId('composer'), preview=byId('preview'), shot=byId('shot'), avatar=byId('header-avatar');
+const endpoint='https://ybst-odev3.mehmetumut2005.workers.dev/submit';
+const person=/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u;
+let name='', url='', busy=false;
+function showMessage(id,text=''){const n=byId(id);n.textContent=text;n.hidden=!text;}
+function onProfile(value){name=value;byId('welcome').hidden=!!name;composer.hidden=!name;byId('header-profile').hidden=!name;
+  byId('header-name').textContent=byId('compose-name').textContent=name;
+  avatar.textContent=byId('compose-avatar').textContent=name.split(/\s+/).slice(0,2).map(part=>part[0]).join('').toLocaleUpperCase('tr');}
+profileForm.addEventListener('submit',e=>{e.preventDefault();const fields=['first','last'].map(key=>profileForm.elements[key].value.normalize('NFKC').trim().replace(/\s+/g,' '));
+  if(fields.some(v=>!person.test(v))||fields.join(' ').length>100)return showMessage('profile-error','Adını ve soyadını kontrol et.');
+  showMessage('profile-error');onProfile(fields.join(' '));composer.elements.live.focus();});
+byId('change-name').addEventListener('click',()=>{onProfile('');profileForm.elements.first.focus();});
+byId('choose').addEventListener('click',()=>shot.click());
+function clearShot(){if(url)URL.revokeObjectURL(url);url='';shot.value='';byId('shot-img').removeAttribute('src');byId('shot-gallery').hidden=true;}
+shot.addEventListener('change',()=>{const f=shot.files[0];if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){clearShot();return showMessage('compose-error','JPG, PNG veya WebP biçiminde en fazla 10 MB görsel seç.');}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);byId('shot-img').src=url;byId('shot-gallery').hidden=false;showMessage('compose-error');});
+byId('view-shot').addEventListener('click',()=>{if(url){byId('large-image').src=url;byId('large-image').alt='İlk açılış ekranı';byId('image-dialog').showModal();}});
+byId('remove-shot').addEventListener('click',()=>{clearShot();byId('choose').focus();});
+for(const dialog of document.querySelectorAll('dialog')){
+  dialog.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(!busy)dialog.close();}));
+  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+}
+let draft;
+composer.addEventListener('submit',e=>{e.preventDefault();showMessage('compose-error');let link;
+  try{link=new URL(composer.elements.live.value.trim());if(link.protocol!=='https:'||link.username||link.password)throw Error();}
+  catch{return showMessage('compose-error','https:// ile başlayan çalışan bir bağlantı gir.');}
+  if(!url)return showMessage('compose-error','İlk açılış ekranının görüntüsünü ekle.');
+  draft={student:name,link:link.href};
+  const card=document.createElement('article');card.className='post';const heading=document.createElement('h3');heading.textContent=name;
+  const a=document.createElement('a');a.href=link.href;a.textContent=link.href;a.target='_blank';a.rel='noopener noreferrer';a.className='reference';
+  const gallery=document.createElement('div');gallery.className='gallery';const tile=document.createElement('div');tile.className='thumbnail';const img=document.createElement('img');img.src=url;img.alt='İlk açılış ekranı';tile.append(img);gallery.append(tile);card.append(heading,a,gallery);
+  byId('preview-content').replaceChildren(card);showMessage('publish-error');preview.showModal();});
+async function encode(){const img=byId('shot-img');await img.decode();let ratio=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight));
+  for(let i=0;i<5;i++,ratio*=.78){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.8).split(',')[1];if(data?.length<470000)return data;}throw Error('Görsel hazırlanamadı. Daha küçük bir ekran görüntüsü seç.');}
+byId('publish').addEventListener('click',async()=>{if(busy||!draft)return;const b=byId('publish');busy=true;b.disabled=true;showMessage('publish-error');
+  try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,shot:await encode()})});
+    const j=await r.json();if(!r.ok||!j.receipt)throw Error(j.error||'Teslim kaydedilemedi.');
+    preview.close();composer.hidden=true;clearShot();const receipt=byId('delivery-status');const h=document.createElement('h3');h.textContent='Ödevin teslim alındı.';const p=document.createElement('p');p.textContent='Kayıt kodu: '+j.receipt;receipt.replaceChildren(h,p);receipt.hidden=false;receipt.setAttribute('role','status');receipt.tabIndex=-1;receipt.focus();}
+  catch(e){showMessage('publish-error',e.message==='Failed to fetch'?'Teslim servisine ulaşılamadı. Bilgilerin silinmedi. Tekrar dene.':e.message);}
+  finally{busy=false;b.disabled=false;}});
+</script>
+</body>
+</html>
