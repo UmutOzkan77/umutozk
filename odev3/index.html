@@ -9,6 +9,21 @@
   <title>Ödev 3 · YBST Yazılım Geliştirme</title>
   <link rel="icon" href="../ybst-odev-1/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../ybst-odev-1/style.css">
+  <style>
+    #akis{margin-top:2rem;scroll-margin-top:88px}
+    #feed-list{display:grid;gap:12px}
+    #feed-list .post{padding:clamp(12px,3vw,20px);min-width:0}
+    .feed-post-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .feed-post-head h3{margin:0;overflow-wrap:anywhere}
+    .feed-post-head time{font-size:.82rem;opacity:.75}
+    .feed-shot{display:block;width:100%;border-radius:12px;overflow:hidden}
+    .feed-shot img{display:block;width:100%;max-height:400px;object-fit:contain;background:#f5f5fb}
+    #feed-list .reference{display:inline-block;margin-top:10px}
+    #feed-more{margin-top:12px}
+    #share-note{font-size:.87rem;margin:0 0 12px;line-height:1.45}
+    .dialog-foot>div{flex-wrap:wrap;gap:8px}
+    @media(max-width:480px){.dialog-foot .button{font-size:.82rem}}
+  </style>
 </head>
 <body>
   <a class="skip" href="#teslim">Teslim alanına geç</a>
@@ -20,6 +35,7 @@
       </a>
       <nav aria-label="Sayfada gez">
         <a href="#teslim">Teslim alanı</a>
+        <a href="#akis">Akış</a>
       </nav>
       <div class="header-profile" id="header-profile" hidden>
         <span class="avatar" id="header-avatar" aria-hidden="true"></span>
@@ -58,7 +74,7 @@
           <div class="card welcome" id="welcome">
             <div class="intro-mark" aria-hidden="true">✳</div>
             <h3>Önce tanışalım.</h3>
-            <p>Ödevini teslim etmek için adını ve soyadını yaz. Adın ve teslimin yalnızca değerlendirme için kaydedilir.</p>
+            <p>Ödevini teslim etmek için adını ve soyadını yaz. İstersen ödevini herkese açık akışta da paylaşabilirsin.</p>
             <form id="profile-form">
               <div class="name-fields">
                 <label>Adın<input name="first" autocomplete="given-name" maxlength="60" required></label>
@@ -91,6 +107,12 @@
           <div class="card delivery-status" id="delivery-status" hidden></div>
         </section>
 
+        <section id="akis" aria-labelledby="feed-title">
+          <div class="section-heading"><h2 id="feed-title">Ödev akışı</h2><span>Herkese açık</span></div>
+          <div id="feed-list"></div>
+          <p id="feed-status" class="card question" role="status">Gönderiler yükleniyor…</p>
+          <button id="feed-more" type="button" class="button secondary" hidden>Daha fazla göster</button>
+        </section>
       </div>
 
       <aside class="guide" aria-labelledby="guide-title">
@@ -109,15 +131,16 @@
     <div class="dialog-top"><h2 id="preview-title">Gönderi önizlemesi</h2><button class="icon-button" type="button" data-close aria-label="Önizlemeyi kapat">×</button></div>
     <div class="dialog-body" id="preview-content"></div>
     <div class="dialog-foot">
+      <p id="share-note">Akışta paylaşırsan adın, proje bağlantın ve ekran görüntün herkese görünür. Görselde kişisel bilgi olmadığını kontrol et.</p>
       <p class="form-error" id="publish-error" role="alert" hidden></p>
-      <div><button type="button" class="button secondary" data-close>Düzenlemeye dön</button><button type="button" class="button primary" id="publish">Ödevi teslim et <span aria-hidden="true">↗</span></button></div>
+      <div><button type="button" class="button secondary" data-close>Düzenlemeye dön</button><button type="button" class="button secondary" id="private-submit">Sadece teslim et</button><button type="button" class="button primary" id="publish" aria-describedby="share-note">Teslim et ve paylaş <span aria-hidden="true">↗</span></button></div>
     </div>
   </dialog>
   <dialog id="image-dialog" aria-label="Görsel önizlemesi"><button class="icon-button" type="button" data-close aria-label="Görseli kapat">×</button><img id="large-image" alt=""></dialog>
 <script type="module">
 const byId=(id)=>document.getElementById(id);
 const profileForm=byId('profile-form'), composer=byId('composer'), preview=byId('preview'), shot=byId('shot'), avatar=byId('header-avatar');
-const endpoint='https://ybst-odev3.mehmetumut2005.workers.dev/submit';
+const api='https://ybst-odev3.mehmetumut2005.workers.dev';
 const person=/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u;
 let name='', url='', busy=false;
 function showMessage(id,text=''){const n=byId(id);n.textContent=text;n.hidden=!text;}
@@ -151,12 +174,52 @@ composer.addEventListener('submit',e=>{e.preventDefault();showMessage('compose-e
   byId('preview-content').replaceChildren(card);showMessage('publish-error');preview.showModal();});
 async function encode(){const img=byId('shot-img');await img.decode();let ratio=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight));
   for(let i=0;i<5;i++,ratio*=.78){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.8).split(',')[1];if(data?.length<470000)return data;}throw Error('Görsel hazırlanamadı. Daha küçük bir ekran görüntüsü seç.');}
-byId('publish').addEventListener('click',async()=>{if(busy||!draft)return;const b=byId('publish');busy=true;b.disabled=true;showMessage('publish-error');
-  try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,shot:await encode()})});
-    const j=await r.json();if(!r.ok||!j.receipt)throw Error(j.error||'Teslim kaydedilemedi.');
-    preview.close();composer.hidden=true;clearShot();const receipt=byId('delivery-status');const h=document.createElement('h3');h.textContent='Ödevin teslim alındı.';const p=document.createElement('p');p.textContent='Kayıt kodu: '+j.receipt;receipt.replaceChildren(h,p);receipt.hidden=false;receipt.setAttribute('role','status');receipt.tabIndex=-1;receipt.focus();}
-  catch(e){showMessage('publish-error',e.message==='Failed to fetch'?'Teslim servisine ulaşılamadı. Bilgilerin silinmedi. Tekrar dene.':e.message);}
-  finally{busy=false;b.disabled=false;}});
+
+const list=byId('feed-list'), feedMore=byId('feed-more'), format=new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'});
+let before=null, feedBusy=false, retry=false;
+function postCard(item){
+  const link=new URL(item.link);
+  if(link.protocol!=='https:'||link.username||link.password)throw Error('Bağlantı geçersiz.');
+  const post=document.createElement('article');post.className='post card';post.id='gonderi-'+item.id;
+  const head=document.createElement('header');head.className='feed-post-head';
+  const initials=document.createElement('span');initials.className='avatar';initials.textContent=item.student.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toLocaleUpperCase('tr');initials.setAttribute('aria-hidden','true');
+  const meta=document.createElement('div'), h=document.createElement('h3'), t=document.createElement('time');
+  h.textContent=item.student;t.dateTime=item.date;t.textContent=format.format(new Date(item.date));
+  meta.append(h,t);head.append(initials,meta);
+  const button=document.createElement('button');button.type='button';button.className='feed-shot image-button';button.setAttribute('aria-label',item.student+' adlı öğrencinin ekran görüntüsünü büyüt');
+  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=api+'/image/'+encodeURIComponent(item.id);img.alt=item.student+' adlı öğrencinin projesinin ilk ekranı';button.append(img);
+  button.addEventListener('click',()=>{const large=byId('large-image');large.src=img.src;large.alt=img.alt;byId('image-dialog').showModal();});
+  const a=document.createElement('a');a.href=link.href;a.className='reference';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Projeyi aç ↗';a.setAttribute('aria-label',item.student+' adlı öğrencinin projesini aç (yeni sekme)');
+  post.append(head,button,a);return post;
+}
+async function loadFeed(reset){
+  if(feedBusy)return;feedBusy=true;if(reset)before=null;feedMore.disabled=true;
+  if(!list.children.length)showMessage('feed-status','Gönderiler yükleniyor…');
+  try{
+    const r=await fetch(api+'/feed'+(before?'?before='+encodeURIComponent(before):''),{cache:'no-store'});if(!r.ok)throw Error();
+    const j=await r.json();const cards=j.posts.map(postCard);if(reset)list.replaceChildren();list.append(...cards);before=j.before;retry=false;
+    showMessage('feed-status',list.children.length?'':'Henüz akışta gönderi yok. İlk paylaşan sen ol!');
+  }catch{retry=true;showMessage('feed-status','Akış yüklenemedi. Tekrar deneyebilirsin.');}
+  finally{feedBusy=false;feedMore.disabled=false;feedMore.textContent=retry?'Tekrar dene':'Daha fazla göster';feedMore.hidden=!retry&&!before;}
+}
+feedMore.addEventListener('click',()=>loadFeed(!before));loadFeed(true);
+async function submitDelivery(shared){
+  if(busy||!draft)return;
+  const controls=[byId('publish'),byId('private-submit')];busy=true;controls.forEach(b=>b.disabled=true);showMessage('publish-error');
+  try{
+    const r=await fetch(api+(shared?'/publish':'/submit'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,publicConsent:shared,shot:await encode()})});
+    const j=await r.json();if(!r.ok||(!j.receipt&&!j.alreadyPublished))throw Error(j.error||'Teslim kaydedilemedi.');
+    preview.close();composer.hidden=true;clearShot();const receipt=byId('delivery-status'),h=document.createElement('h3'),p=document.createElement('p');
+    h.textContent=shared?'Ödevin teslim alındı ve akışta paylaşıldı.':'Ödevin teslim alındı.';
+    p.textContent=j.receipt?'Kayıt kodu: '+j.receipt:'Bu ödev daha önce akışta paylaşılmış.';
+    receipt.replaceChildren(h,p);receipt.hidden=false;receipt.setAttribute('role','status');receipt.tabIndex=-1;
+    if(shared){const jump=document.createElement('a');jump.className='text-button';jump.href='#akis';jump.textContent='Akışa git ↓';receipt.append(jump);await loadFeed(true);}
+    receipt.focus();
+  }catch(e){showMessage('publish-error',e.message==='Failed to fetch'?'Teslim servisine ulaşılamadı. Bilgilerin silinmedi. Tekrar dene.':e.message);}
+  finally{busy=false;controls.forEach(b=>b.disabled=false);}
+}
+byId('publish').addEventListener('click',()=>submitDelivery(true));
+byId('private-submit').addEventListener('click',()=>submitDelivery(false));
 </script>
 </body>
 </html>
