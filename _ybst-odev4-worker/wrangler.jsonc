@@ -1,0 +1,14 @@
+{
+  "name": "ybst-odev4",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ybst-odev4",
+      "database_id": "6f0a8c62-8202-417f-8c78-ec1ecb917bdb"
+    }
+  ]
+}
