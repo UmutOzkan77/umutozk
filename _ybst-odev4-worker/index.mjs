@@ -1,3 +1,4 @@
+import { DEADLINE_ISO, isClosed } from '../odev4/deadline.mjs';
 const SIZE = 160 * 1024, TOTAL = 10 * SIZE + 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const PERSON = /^[\p{L}\p{M}][\p{L}\p{M} .’'-]{0,99}$/u;
@@ -44,9 +45,14 @@ async function limited(env,scope,request) {
   if (Math.random()<.05) await env.DB.prepare('DELETE FROM rate_windows WHERE minute<?').bind(minute-60).run();
   return count>(scope==='submit'?45:8);
 }
+function deadlineError(h) {
+  return json({error:'Teslim süresi doldu. Yeni ödev gönderilemez.', serverNow:Date.now()},h,410);
+}
 async function submit(request,env,h) {
+  if(isClosed()) return deadlineError(h);
   if(await limited(env,'submit',request)) return json({error:'Çok fazla deneme yapıldı. Bir dakika sonra yeniden dene.'},h,429);
   const data=await readForm(request);
+  if(isClosed()) return deadlineError(h);
   if(data===false) return json({error:'Teslim dosyaları boyut sınırını aşıyor.'},h,413);
   if(!data) return json({error:'Teslim okunamadı.'},h,400);
   const value=(key)=>typeof data.get(key)==='string'?data.get(key):'';
@@ -69,6 +75,7 @@ async function submit(request,env,h) {
     const string=b.toBase64 ? b.toBase64() : btoa(Array.from(b,(n)=>String.fromCharCode(n)).join(''));
     rows.push(env.DB.prepare('INSERT INTO screenshots VALUES (?,?,?,?)').bind(id,i,mime,string));
   }
+  if(isClosed()) return deadlineError(h);
   try { await env.DB.batch(rows); }
   catch (error) {
     const replay=await env.DB.prepare('SELECT id,shared FROM submissions WHERE request_key=?').bind(key).first();
@@ -94,6 +101,7 @@ export default {
     try {
       if(path==='/submit'&&request.method==='POST') return origin?await submit(request,env,h):json({error:'İzin yok.'},h,403);
       if(request.method!=='GET') return json({error:'Bulunamadı.'},h,404);
+      if(path==='/deadline') return json({deadline:DEADLINE_ISO,serverNow:Date.now(),closed:isClosed()},h);
       const admin=path.startsWith('/admin/');
       if(admin && !(await allowAdmin(request,env))) {
         if(await limited(env,'admin',request)) return json({error:'Bir dakika sonra tekrar dene.'},h,429);

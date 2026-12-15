@@ -26,6 +26,13 @@
     .app-description{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
     #shot-meta:empty{display:none}
     #image-dialog{z-index:2}
+    .deadline-card{padding:15px 18px;margin:0 0 14px}
+    .deadline-card h3{margin:0;font-size:1rem}
+    .deadline-card p{margin:4px 0 0;font-size:.88rem}
+    .deadline-units{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-variant-numeric:tabular-nums}
+    .deadline-units[hidden]{display:none}
+    .deadline-units span{min-width:70px;border-radius:10px;padding:7px 10px;background:#f0effa}
+    .deadline-card small{display:block;margin-top:9px}
     #feed-more{margin-top:12px}
     #share-note{font-size:.87rem;margin:0 0 12px;line-height:1.45}
     .dialog-foot>div{flex-wrap:wrap;gap:8px}
@@ -75,6 +82,16 @@
     <div class="workspace">
       <div>
         <section id="teslim" aria-labelledby="delivery-title">
+          <div class="card deadline-card">
+            <h3 id="deadline-title">Son teslim tarihine kalan</h3>
+            <p><time id="deadline-date" datetime="2026-12-20T12:00:00+03:00">20 Aralık Pazar, 12.00</time> · Türkiye saati</p>
+            <div class="deadline-units" id="deadline-timer" role="timer" aria-labelledby="deadline-title">
+              <span><strong id="deadline-days">…</strong> gün</span>
+              <span><strong id="deadline-hours">…</strong> saat</span>
+              <span><strong id="deadline-minutes">…</strong> dakika</span>
+            </div>
+            <p id="deadline-closed" role="status" hidden>Teslim süresi doldu. Yeni ödev gönderilemez.</p>
+          </div>
           <div class="section-heading"><h2 id="delivery-title">Teslim alanı</h2><span id="delivery-count" hidden></span></div>
           <div class="card welcome" id="welcome">
             <div class="intro-mark" aria-hidden="true">✳</div>
@@ -143,6 +160,6 @@
     </div>
   </dialog>
   <dialog id="image-dialog" aria-label="Görsel önizlemesi"><button class="icon-button" type="button" data-close aria-label="Görseli kapat">×</button><img id="large-image" alt=""></dialog>
-<script type="module" src="./app.js?v=public-feed"></script>
+<script type="module" src="./app.js?v=deadline-1"></script>
 </body>
 </html>

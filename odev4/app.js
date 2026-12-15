@@ -1,3 +1,4 @@
+import { DEADLINE_ISO, DEADLINE_MS, isClosed, remaining } from './deadline.mjs?v=1';
 const id = (key) => document.getElementById(key);
 const api = 'https://ybst-odev4.mehmetumut2005.workers.dev';
 const profile = id('profile-form'), composer = id('composer'), preview = id('preview');
@@ -6,16 +7,52 @@ const MAX = 10, MAX_BYTES = 160 * 1024;
 const person = /^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u;
 const date = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 let student = '', items = [], preparing = false, sending = false, key = null, before = null, loading = false;
+let serverTime = null, syncedAt = 0;
+const now = () => serverTime === null ? Date.now() : serverTime + (performance.now() - syncedAt);
+const deadlineDate = id('deadline-date');
+deadlineDate.dateTime = DEADLINE_ISO;
+deadlineDate.textContent = new Intl.DateTimeFormat('tr-TR', {
+  day:'numeric',month:'long',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Istanbul'
+}).format(DEADLINE_MS);
+function updateDeadline() {
+  const current = now(), closed = isClosed(current);
+  const { days, hours, minutes } = remaining(current);
+  id('deadline-days').textContent = days; id('deadline-hours').textContent = hours; id('deadline-minutes').textContent = minutes;
+  id('deadline-timer').hidden = closed;
+  id('deadline-title').textContent = closed ? 'Teslimler kapandı' : 'Son teslim tarihine kalan';
+  id('deadline-closed').hidden = !closed;
+  id('welcome').hidden = closed || !!student || !id('delivery-status').hidden;
+  composer.hidden = closed || !student || !id('delivery-status').hidden;
+  if (closed && !sending && preview.open) preview.close();
+  id('publish').disabled = closed || sending;
+  return closed;
+}
+async function syncClock() {
+  try {
+    const start = performance.now();
+    const response = await fetch(api+'/deadline',{cache:'no-store'});
+    if (!response.ok) return;
+    const { serverNow } = await response.json();
+    if (!Number.isFinite(serverNow)) return;
+    syncedAt = performance.now();
+    serverTime = serverNow + (syncedAt - start) / 2;
+    updateDeadline();
+  } catch { /* The Worker still enforces the cutoff if the clock request fails. */ }
+}
+updateDeadline();
+syncClock();
+setInterval(updateDeadline, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateDeadline(); syncClock(); } });
 function message(key, text = '') { const el = id(key); el.textContent = text; el.hidden = !text; }
 function initials(name) { return name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase('tr'); }
 function setStudent(value) {
   student = value;
-  id('welcome').hidden = !!value; composer.hidden = !value; id('header-profile').hidden = !value;
+  id('header-profile').hidden = !value; updateDeadline();
   id('header-name').textContent = id('compose-name').textContent = value;
   id('header-avatar').textContent = id('compose-avatar').textContent = initials(value);
 }
 profile.addEventListener('submit', (event) => {
-  event.preventDefault();
+  event.preventDefault(); if (updateDeadline()) return;
   const parts = ['first','last'].map((name) => profile.elements[name].value.normalize('NFKC').trim().replace(/\s+/g,' '));
   if (parts.some((part) => !person.test(part)) || parts.join(' ').length > 100) return message('profile-error','Adını ve soyadını kontrol et.');
   message('profile-error'); setStudent(parts.join(' ')); id('choose').focus();
@@ -105,7 +142,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 }
 let draft;
 composer.onsubmit = (event) => {
-  event.preventDefault(); if (preparing || sending) return; message('compose-error');
+  event.preventDefault(); if (preparing || sending || updateDeadline()) return; message('compose-error');
   const description = composer.elements.description.value.trim();
   if (!items.length) return message('compose-error','En az bir ekran görüntüsü ekle. Hedef 8–10 görsel.');
   if (!description) return message('compose-error','Kendi cümlelerinle kısa bir açıklama yaz.');
@@ -129,7 +166,7 @@ async function feed(reset) {
 }
 more.onclick = () => feed(!before); feed(true);
 async function deliver() {
-  if (sending || !draft) return;
+  if (sending || !draft || updateDeadline()) return;
   sending=true; message('publish-error');
   id('publish').disabled=true;
   try {
@@ -138,6 +175,7 @@ async function deliver() {
     items.forEach(({blob},i) => data.append('shot',blob,`ekran-${i+1}.${blob.type==='image/webp'?'webp':'jpg'}`));
     const response=await fetch(api+'/submit',{method:'POST',body:data});
     const result=await response.json();
+    if (response.status === 410) { serverTime=Number.isFinite(result.serverNow)?result.serverNow:DEADLINE_MS; syncedAt=performance.now(); }
     if (!response.ok || !result.receipt) throw Error(result.error || 'Teslim kaydedilemedi. Tekrar dene.');
     preview.close(); composer.hidden=true; items.forEach(({url}) => URL.revokeObjectURL(url)); items=[]; showItems();
     const status=id('delivery-status'), h=document.createElement('h3'), p=document.createElement('p');
@@ -146,6 +184,6 @@ async function deliver() {
     status.replaceChildren(h,p); status.hidden=false; status.tabIndex=-1; status.setAttribute('role','status'); status.focus();
     if(result.shared){ const a=document.createElement('a'); a.className='text-button'; a.textContent='Akışa git ↓'; a.href='#akis'; status.append(a); await feed(true); }
   } catch (error) { message('publish-error',error instanceof TypeError || error instanceof SyntaxError ? 'Teslim servisine ulaşılamadı. Görsellerin silinmedi. Tekrar dene.' : error.message); }
-  finally { sending=false; id('publish').disabled=false; }
+  finally { sending=false; updateDeadline(); }
 }
 id('publish').onclick=deliver;
