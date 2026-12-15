@@ -128,13 +128,13 @@ async function feed(reset) {
   finally { loading=false; more.disabled=false; }
 }
 more.onclick = () => feed(!before); feed(true);
-async function deliver(shared) {
+async function deliver() {
   if (sending || !draft) return;
   sending=true; message('publish-error');
-  const controls=[id('private-submit'),id('publish')]; controls.forEach((button) => button.disabled=true);
+  id('publish').disabled=true;
   try {
     const data=new FormData();
-    data.set('student',draft.student); data.set('description',draft.description); data.set('key',key); data.set('share',String(shared));
+    data.set('student',draft.student); data.set('description',draft.description); data.set('key',key); data.set('share','true');
     items.forEach(({blob},i) => data.append('shot',blob,`ekran-${i+1}.${blob.type==='image/webp'?'webp':'jpg'}`));
     const response=await fetch(api+'/submit',{method:'POST',body:data});
     const result=await response.json();
@@ -146,7 +146,6 @@ async function deliver(shared) {
     status.replaceChildren(h,p); status.hidden=false; status.tabIndex=-1; status.setAttribute('role','status'); status.focus();
     if(result.shared){ const a=document.createElement('a'); a.className='text-button'; a.textContent='Akışa git ↓'; a.href='#akis'; status.append(a); await feed(true); }
   } catch (error) { message('publish-error',error instanceof TypeError || error instanceof SyntaxError ? 'Teslim servisine ulaşılamadı. Görsellerin silinmedi. Tekrar dene.' : error.message); }
-  finally { sending=false; controls.forEach((button) => button.disabled=false); }
+  finally { sending=false; id('publish').disabled=false; }
 }
-id('private-submit').onclick=()=>deliver(false);
-id('publish').onclick=()=>deliver(true);
+id('publish').onclick=deliver;

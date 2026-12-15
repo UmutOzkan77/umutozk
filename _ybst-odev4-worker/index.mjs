@@ -52,10 +52,11 @@ async function submit(request,env,h) {
   const value=(key)=>typeof data.get(key)==='string'?data.get(key):'';
   const student=value('student').normalize('NFKC').trim().replace(/\s+/g,' ');
   const description=value('description').trim(), key=value('key'), sharing=value('share');
+  if(sharing!=='true') return json({error:'Bu ödevde yeni teslimler herkese açık. Sayfayı yenileyip tekrar dene.'},h,400);
   const shots=data.getAll('shot');
   if(!PERSON.test(student)||!student.includes(' ')||!description||description.length>600||!UUID.test(key)||
-      !['true','false'].includes(sharing)||shots.length<1||shots.length>10) return json({error:'Adını, açıklamayı ve ekran görüntülerini kontrol et.'},h,400);
-  const shared=sharing==='true'?1:0;
+      shots.length<1||shots.length>10) return json({error:'Adını, açıklamayı ve ekran görüntülerini kontrol et.'},h,400);
+  const shared=1;
   const existing=await env.DB.prepare('SELECT id,shared FROM submissions WHERE request_key=?').bind(key).first();
   if(existing) return json({receipt:existing.id,shared:!!existing.shared},h);
   const id=crypto.randomUUID(), date=new Date().toISOString();

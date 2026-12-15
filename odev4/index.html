@@ -79,7 +79,7 @@
           <div class="card welcome" id="welcome">
             <div class="intro-mark" aria-hidden="true">✳</div>
             <h3>Önce tanışalım.</h3>
-            <p>Ödevini teslim etmek için adını ve soyadını yaz. İstersen ödevini herkese açık akışta da paylaşabilirsin.</p>
+            <p>Ödevini teslim etmek için adını ve soyadını yaz. Teslim ettiğinde adın, açıklaman ve ekran görüntülerin herkese açık ödev akışında görünür.</p>
             <form id="profile-form">
               <div class="name-fields">
                 <label>Adın<input name="first" autocomplete="given-name" maxlength="60" required></label>
@@ -137,9 +137,9 @@
     <div class="dialog-top"><h2 id="preview-title">Gönderi önizlemesi</h2><button class="icon-button" type="button" data-close aria-label="Önizlemeyi kapat">×</button></div>
     <div class="dialog-body" id="preview-content"></div>
     <div class="dialog-foot">
-      <p id="share-note">Akışta paylaşırsan adın, açıklaman ve ekran görüntülerin herkese görünür. Ekran görüntülerinde kişisel bilgi olmadığını kontrol et.</p>
+      <p id="share-note">Bu ödevi teslim ettiğinde adın, açıklaman ve ekran görüntülerin herkese açık akışta yayımlanır. Ekran görüntülerinde kişisel bilgi olmadığını kontrol et.</p>
       <p class="form-error" id="publish-error" role="alert" hidden></p>
-      <div><button type="button" class="button secondary" data-close>Düzenlemeye dön</button><button type="button" class="button secondary" id="private-submit">Sadece teslim et</button><button type="button" class="button primary" id="publish" aria-describedby="share-note">Teslim et ve paylaş <span aria-hidden="true">↗</span></button></div>
+      <div><button type="button" class="button secondary" data-close>Düzenlemeye dön</button><button type="button" class="button primary" id="publish" aria-describedby="share-note">Teslim et ve herkese açık paylaş <span aria-hidden="true">↗</span></button></div>
     </div>
   </dialog>
   <dialog id="image-dialog" aria-label="Görsel önizlemesi"><button class="icon-button" type="button" data-close aria-label="Görseli kapat">×</button><img id="large-image" alt=""></dialog>
